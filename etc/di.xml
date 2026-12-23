@@ -27,4 +27,10 @@
     <type name="Magento\CatalogImportExport\Model\Import\Product\Validator">
         <plugin name="mp_unit_price_import_validator" type="Mageplaza\UnitPrice\Plugin\CatalogImportExport\Model\Import\Product\Validator"/>
     </type>
+    <type name="Magento\Bundle\Block\Sales\Order\Items\Renderer">
+        <plugin name="mp_unit_price_bundle_order_item" type="Mageplaza\UnitPrice\Plugin\Bundle\Block\Sales\Order\Items\Renderer"/>
+    </type>
+    <type name="Magento\Catalog\Model\Product\Action">
+        <plugin name="mp_unit_price_clean_on_mass_update" type="Mageplaza\UnitPrice\Plugin\Catalog\Model\Product\Action"/>
+    </type>
 </config>

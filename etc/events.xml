@@ -27,4 +27,7 @@
     <event name="catalog_product_collection_load_after">
         <observer name="mp_unit_price_mark_unit_data_loaded" instance="Mageplaza\UnitPrice\Observer\MarkUnitDataLoaded"/>
     </event>
+    <event name="catalog_product_import_bunch_save_after">
+        <observer name="mp_unit_price_clean_imported" instance="Mageplaza\UnitPrice\Observer\CleanImportedUnitPrice"/>
+    </event>
 </config>

@@ -131,6 +131,19 @@ class UnitPrice implements ArgumentInterface
      */
     public function getOrderItemHtml($item)
     {
+        $text = $this->getOrderItemText($item);
+
+        return $text === ''
+            ? ''
+            : '<span class="' . Formatter::CSS_CLASS . '">' . $this->escaper->escapeHtml($text) . '</span>';
+    }
+
+    /**
+     * @param object|null $item
+     * @return string
+     */
+    public function getOrderItemText($item)
+    {
         try {
             if (!$item) {
                 return '';
@@ -150,15 +163,11 @@ class UnitPrice implements ArgumentInterface
             if (!$this->helper->isEnabled($storeId)) {
                 return '';
             }
-            $text = $this->formatter->formatSnapshot((string) json_encode($object), $storeId);
-            if ($text === '') {
-                return '';
-            }
 
-            return '<span class="' . Formatter::CSS_CLASS . '">' . $this->escaper->escapeHtml($text) . '</span>';
+            return $this->formatter->formatSnapshot((string) json_encode($object), $storeId);
         } catch (\Throwable $e) {
             $this->logger->debug(
-                'Mageplaza_UnitPrice ViewModel UnitPrice::getOrderItemHtml: ' . $e->getMessage(),
+                'Mageplaza_UnitPrice ViewModel UnitPrice::getOrderItemText: ' . $e->getMessage(),
                 ['exception' => $e]
             );
 

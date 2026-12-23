@@ -24,6 +24,9 @@
     <type name="Magento\Catalog\Pricing\Render\FinalPriceBox">
         <plugin name="mp_unit_price_final_price_box" type="Mageplaza\UnitPrice\Plugin\Catalog\Pricing\Render\FinalPriceBox" sortOrder="20"/>
     </type>
+    <type name="Magento\Catalog\Block\Product\Price">
+        <plugin name="mp_unit_price_hyva_product_price" type="Mageplaza\UnitPrice\Plugin\Catalog\Block\Product\Price"/>
+    </type>
     <type name="Magento\ConfigurableProduct\Block\Product\View\Type\Configurable">
         <plugin name="mp_unit_price_configurable_json" type="Mageplaza\UnitPrice\Plugin\ConfigurableProduct\Block\Product\View\Type\Configurable"/>
     </type>

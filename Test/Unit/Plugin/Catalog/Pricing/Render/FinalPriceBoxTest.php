@@ -23,6 +23,8 @@ namespace Mageplaza\UnitPrice\Test\Unit\Plugin\Catalog\Pricing\Render;
 
 use Magento\Catalog\Model\Product;
 use Magento\Catalog\Pricing\Render\FinalPriceBox as Subject;
+use Magento\Framework\App\Cache\StateInterface;
+use Magento\Framework\App\CacheInterface;
 use Magento\Framework\Pricing\Price\PriceInterface;
 use Magento\Store\Api\Data\StoreInterface;
 use Magento\Store\Model\StoreManagerInterface;
@@ -57,6 +59,21 @@ class FinalPriceBoxTest extends TestCase
      */
     private $plugin;
 
+    /**
+     * @var CacheInterface|MockObject
+     */
+    private $cache;
+
+    /**
+     * @var StateInterface|MockObject
+     */
+    private $cacheState;
+
+    /**
+     * @var StoreManagerInterface|MockObject
+     */
+    private $storeManager;
+
     protected function setUp(): void
     {
         $this->calculator = $this->createMock(Calculator::class);
@@ -65,14 +82,27 @@ class FinalPriceBoxTest extends TestCase
         $this->helper->method('isEnabled')->willReturn(true);
         $store = $this->createMock(StoreInterface::class);
         $store->method('getId')->willReturn(2);
-        $storeManager = $this->createMock(StoreManagerInterface::class);
-        $storeManager->method('getStore')->willReturn($store);
-        $this->plugin = new FinalPriceBox(
+        $this->storeManager = $this->createMock(StoreManagerInterface::class);
+        $this->storeManager->method('getStore')->willReturn($store);
+        $this->cache = $this->createMock(CacheInterface::class);
+        $this->cacheState = $this->createMock(StateInterface::class);
+        $this->plugin = $this->plugin($this->helper);
+    }
+
+    /**
+     * @param Data $helper
+     * @return FinalPriceBox
+     */
+    private function plugin($helper)
+    {
+        return new FinalPriceBox(
             $this->calculator,
             $this->formatter,
-            $this->helper,
-            $storeManager,
-            $this->createMock(LoggerInterface::class)
+            $helper,
+            $this->storeManager,
+            $this->createMock(LoggerInterface::class),
+            $this->cache,
+            $this->cacheState
         );
     }
 
@@ -94,8 +124,13 @@ class FinalPriceBoxTest extends TestCase
         $box = $this->createMock(Subject::class);
         $box->method('getSaleableItem')->willReturn($product);
         $box->method('getPrice')->willReturn($price);
+        $box->method('getCacheKey')->willReturn('core-key');
+        $box->method('getIdentities')->willReturn(['cat_p_15']);
         $box->method('getData')->willReturnCallback(function ($key) use (&$data) {
             return $data[$key] ?? null;
+        });
+        $box->method('hasData')->willReturnCallback(function ($key) use (&$data) {
+            return array_key_exists($key, $data);
         });
         $box->method('setData')->willReturnCallback(function ($key, $value) use (&$data, $box) {
             $data[$key] = $value;
@@ -191,16 +226,8 @@ class FinalPriceBoxTest extends TestCase
     {
         $helper = $this->createMock(Data::class);
         $helper->method('isEnabled')->willReturn(false);
-        $store = $this->createMock(StoreInterface::class);
-        $storeManager = $this->createMock(StoreManagerInterface::class);
-        $storeManager->method('getStore')->willReturn($store);
-        $plugin = new FinalPriceBox(
-            $this->calculator,
-            $this->formatter,
-            $helper,
-            $storeManager,
-            $this->createMock(LoggerInterface::class)
-        );
+        $plugin = $this->plugin($helper);
+        $this->cache->expects($this->never())->method('load');
         $this->formatter->expects($this->never())->method('toHtml');
 
         $this->assertSame('x', $plugin->afterToHtml($this->box('configurable', 'item_view'), 'x'));
@@ -211,5 +238,108 @@ class FinalPriceBoxTest extends TestCase
         $this->calculator->method('calculateForProduct')->willThrowException(new \RuntimeException('boom'));
 
         $this->assertSame('x', $this->plugin->afterToHtml($this->box('simple', 'item_view'), 'x'));
+    }
+
+    public function testCacheMissSavesLineWithCoreTags(): void
+    {
+        $this->cacheState->method('isEnabled')->with('block_html')->willReturn(true);
+        $this->cache->method('load')->willReturn(false);
+        $this->formatter->expects($this->once())->method('toHtml')->willReturn('<div/>');
+        $this->cache->expects($this->once())->method('save')
+            ->with('mp:<div/>', $this->stringStartsWith('MP_UNIT_PRICE_'), ['block_html', 'cat_p_15'], 86400);
+
+        $this->assertSame('x<div/>', $this->plugin->afterToHtml($this->box('simple', 'item_list'), 'x'));
+    }
+
+    public function testCacheHitSkipsCalculation(): void
+    {
+        $this->cacheState->method('isEnabled')->willReturn(true);
+        $this->cache->method('load')->willReturn('mp:<div/>');
+        $this->calculator->expects($this->never())->method('calculateForProduct');
+        $this->cache->expects($this->never())->method('save');
+
+        $this->assertSame('x<div/>', $this->plugin->afterToHtml($this->box('simple', 'item_list'), 'x'));
+    }
+
+    public function testCachedEmptyLineSkipsCalculation(): void
+    {
+        $this->cacheState->method('isEnabled')->willReturn(true);
+        $this->cache->method('load')->willReturn('mp:');
+        $this->calculator->expects($this->never())->method('calculateForProduct');
+
+        $this->assertSame('x', $this->plugin->afterToHtml($this->box('simple', 'item_list'), 'x'));
+    }
+
+    public function testEmptyLineIsCachedToo(): void
+    {
+        $this->cacheState->method('isEnabled')->willReturn(true);
+        $this->cache->method('load')->willReturn(false);
+        $this->formatter->method('toHtml')->willReturn('');
+        $this->cache->expects($this->once())->method('save')->with('mp:');
+
+        $this->assertSame('x', $this->plugin->afterToHtml($this->box('simple', 'item_list'), 'x'));
+    }
+
+    public function testCacheKeyDependsOnReferenceUnits(): void
+    {
+        $this->cacheState->method('isEnabled')->willReturn(true);
+        $keys = [];
+        $this->cache->method('load')->willReturnCallback(function ($key) use (&$keys) {
+            $keys[] = $key;
+
+            return 'mp:';
+        });
+        $this->helper->method('getReferenceOverride')->willReturnOnConsecutiveCalls(
+            '1kg', '1l', '1m', '1m2', '1pc',
+            '100g', '1l', '1m', '1m2', '1pc'
+        );
+
+        $this->plugin->afterToHtml($this->box('simple', 'item_list'), 'x');
+        $this->plugin->afterToHtml($this->box('simple', 'item_list'), 'x');
+
+        $this->assertCount(2, $keys);
+        $this->assertNotSame($keys[0], $keys[1]);
+    }
+
+    public function testCacheDisabledCalculatesWithoutCache(): void
+    {
+        $this->cacheState->method('isEnabled')->willReturn(false);
+        $this->cache->expects($this->never())->method('load');
+        $this->cache->expects($this->never())->method('save');
+        $this->formatter->expects($this->once())->method('toHtml')->willReturn('<div/>');
+
+        $this->assertSame('x<div/>', $this->plugin->afterToHtml($this->box('simple', 'item_list'), 'x'));
+    }
+
+    public function testNoCacheWhenCoreBoxIsNotCached(): void
+    {
+        $this->cacheState->method('isEnabled')->willReturn(true);
+        $this->cache->expects($this->never())->method('load');
+        $this->cache->expects($this->never())->method('save');
+        $this->formatter->method('toHtml')->willReturn('<div/>');
+
+        $box = $this->box('simple', 'item_view', 'final_price', ['cache_lifetime' => false]);
+
+        $this->assertSame('x<div/>', $this->plugin->afterToHtml($box, 'x'));
+    }
+
+    public function testBundleListingSkipsCache(): void
+    {
+        $this->cacheState->method('isEnabled')->willReturn(true);
+        $this->cache->expects($this->never())->method('load');
+
+        $this->assertSame('x', $this->plugin->afterToHtml($this->box('bundle', 'item_list'), 'x'));
+    }
+
+    public function testCacheTagsIncludeBoxCacheTags(): void
+    {
+        $this->cacheState->method('isEnabled')->willReturn(true);
+        $this->cache->method('load')->willReturn(false);
+        $this->formatter->method('toHtml')->willReturn('');
+        $this->cache->expects($this->once())->method('save')
+            ->with('mp:', $this->anything(), ['extra', 'block_html', 'cat_p_15'], 86400);
+
+        $box = $this->box('simple', 'item_list', 'final_price', ['cache_tags' => ['extra']]);
+        $this->plugin->afterToHtml($box, 'x');
     }
 }

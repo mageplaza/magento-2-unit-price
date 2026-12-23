@@ -37,12 +37,14 @@
             </group>
             <group id="reference" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Reference Units</label>
-                <field id="weight" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                <field id="weight" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Weight</label>
+                    <comment>Germany: use 1 kg.</comment>
                     <source_model>Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit\Weight</source_model>
                 </field>
-                <field id="volume" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                <field id="volume" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Volume</label>
+                    <comment>Germany: use 1 l.</comment>
                     <source_model>Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit\Volume</source_model>
                 </field>
                 <field id="length" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
