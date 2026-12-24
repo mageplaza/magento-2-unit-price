@@ -77,4 +77,7 @@
     <type name="Magento\Sales\Block\Adminhtml\Order\View\Items\Renderer\DefaultRenderer">
         <plugin name="mp_unit_price_order_view_columns" type="Mageplaza\UnitPrice\Plugin\Adminhtml\OrderViewColumns"/>
     </type>
+    <type name="Magento\Catalog\Controller\Adminhtml\Product\Action\Attribute\Validate">
+        <plugin name="mp_unit_price_mass_attribute_validate" type="Mageplaza\UnitPrice\Plugin\Adminhtml\MassAttributeValidate"/>
+    </type>
 </config>
