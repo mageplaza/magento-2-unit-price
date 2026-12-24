@@ -93,7 +93,6 @@ class Validator
      * @param array $rowData
      *
      * @return bool
-     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function afterIsAttributeValid(
         ImportValidator $subject,

@@ -45,7 +45,6 @@ class Renderer
      * @param string $result
      * @param \Magento\Quote\Model\Quote\Item\AbstractItem $item
      * @return string
-     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function afterGetUnitPriceHtml(ItemRenderer $subject, $result, $item)
     {

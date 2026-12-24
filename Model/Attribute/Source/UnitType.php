@@ -31,7 +31,6 @@ class UnitType extends AbstractSource
      * @param bool $defaultValues
      *
      * @return array
-     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function getAllOptions($withEmpty = true, $defaultValues = false)
     {

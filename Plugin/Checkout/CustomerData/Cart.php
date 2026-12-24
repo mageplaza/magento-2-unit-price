@@ -44,7 +44,6 @@ class Cart
      * @param CartSection $subject
      * @param array $result
      * @return array
-     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function afterGetSectionData(CartSection $subject, $result)
     {

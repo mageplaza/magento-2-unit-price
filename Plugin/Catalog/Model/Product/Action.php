@@ -44,7 +44,6 @@ class Action
      * @param array $attrData
      * @param int $storeId
      * @return Subject
-     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function afterUpdateAttributes(Subject $subject, $result, $productIds, $attrData, $storeId)
     {

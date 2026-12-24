@@ -52,7 +52,6 @@ class CartTotalRepository
      * @param TotalsInterface $result
      * @param int|string $cartId
      * @return TotalsInterface
-     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function afterGet(TotalRepository $subject, $result, $cartId)
     {

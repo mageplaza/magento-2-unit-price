@@ -46,7 +46,6 @@ class ItemPool
      * @param array $result
      * @param Item $item
      * @return array
-     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function afterGetItemData(ItemPoolInterface $subject, $result, $item)
     {
