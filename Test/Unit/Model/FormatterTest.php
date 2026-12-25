@@ -26,7 +26,6 @@ use Magento\Framework\Pricing\PriceCurrencyInterface;
 use Mageplaza\UnitPrice\Model\Data\UnitPriceResult;
 use Mageplaza\UnitPrice\Model\Formatter;
 use Mageplaza\UnitPrice\Model\Unit;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class FormatterTest extends TestCase
@@ -150,13 +149,12 @@ class FormatterTest extends TestCase
         ];
     }
 
-    /**
-     * @param string|null $json
-     */
-    #[DataProvider('brokenProvider')]
-    public function testBrokenSnapshotGivesEmptyString($json): void
+    public function testBrokenSnapshotGivesEmptyString(): void
     {
-        $this->assertSame('', $this->formatter->formatSnapshot($json, 1));
+        foreach (self::brokenProvider() as $name => [$json]) {
+            $this->setUp();
+            $this->assertSame('', $this->formatter->formatSnapshot($json, 1), (string) $name);
+        }
     }
 
     public function testFormatThrowablePropagatesToBoundary(): void

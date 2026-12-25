@@ -35,7 +35,6 @@ use Mageplaza\UnitPrice\Model\Calculator;
 use Mageplaza\UnitPrice\Model\ChildResolver;
 use Mageplaza\UnitPrice\Model\ReferenceUnitResolver;
 use Mageplaza\UnitPrice\Model\Unit;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -256,16 +255,12 @@ class CalculatorTest extends TestCase
         ];
     }
 
-    /**
-     * @param float $incl
-     * @param float $excl
-     * @param float $net
-     * @param string $code
-     */
-    #[DataProvider('nullProvider')]
-    public function testCalculateNull($incl, $excl, $net, $code): void
+    public function testCalculateNull(): void
     {
-        $this->assertNull($this->calculator->calculate($incl, $excl, $net, $code, 1));
+        foreach (self::nullProvider() as $name => [$incl, $excl, $net, $code]) {
+            $this->setUp();
+            $this->assertNull($this->calculator->calculate($incl, $excl, $net, $code, 1), (string) $name);
+        }
     }
 
     public function testCalculateModuleDisabled(): void
@@ -327,14 +322,14 @@ class CalculatorTest extends TestCase
         return [['virtual'], ['downloadable'], ['giftcard'], ['grouped'], ['something_else']];
     }
 
-    /**
-     * @param string $type
-     */
-    #[DataProvider('blockedTypeProvider')]
-    public function testProductTypesWithoutUnitPrice($type): void
+    public function testProductTypesWithoutUnitPrice(): void
     {
-        $this->childResolver->expects($this->never())->method('getLowestPriceChild');
-        $this->assertNull($this->calculator->calculateForProduct($this->product($type, $this->g500()), 1));
+        foreach (self::blockedTypeProvider() as $name => [$type]) {
+            $this->setUp();
+            $this->childResolver->expects($this->never())->method('getLowestPriceChild');
+            $result = $this->calculator->calculateForProduct($this->product($type, $this->g500()), 1);
+            $this->assertNull($result, (string) $name);
+        }
     }
 
     public function testBlockedTypeDoesNotTouchPriceOrConfig(): void
@@ -376,13 +371,12 @@ class CalculatorTest extends TestCase
         ];
     }
 
-    /**
-     * @param array $data
-     */
-    #[DataProvider('incompleteProvider')]
-    public function testProductIncompleteData(array $data): void
+    public function testProductIncompleteData(): void
     {
-        $this->assertNull($this->calculator->calculateForProduct($this->product('simple', $data), 1));
+        foreach (self::incompleteProvider() as $name => [$data]) {
+            $this->setUp();
+            $this->assertNull($this->calculator->calculateForProduct($this->product('simple', $data), 1), (string) $name);
+        }
     }
 
     public function testConfigurableUsesLowestChild(): void
@@ -524,16 +518,15 @@ class CalculatorTest extends TestCase
         ];
     }
 
-    /**
-     * @param array $second
-     */
-    #[DataProvider('badBundleProvider')]
-    public function testBundleBadSelectionHides(array $second): void
+    public function testBundleBadSelectionHides(): void
     {
-        $a = $this->product('simple', ['mp_unit_qty' => '250', 'mp_unit_type' => '1'], 1.0, 1.0);
-        $b = $this->product($second[0], $second[1], 1.0, 1.0);
-        $calc = $this->bundleCalculator([['product' => $a, 'qty' => 1.0], ['product' => $b, 'qty' => 1.0]]);
-        $this->assertNull($calc->calculateForProduct($this->product('bundle', []), 1, true));
+        foreach (self::badBundleProvider() as $name => [$second]) {
+            $this->setUp();
+            $a = $this->product('simple', ['mp_unit_qty' => '250', 'mp_unit_type' => '1'], 1.0, 1.0);
+            $b = $this->product($second[0], $second[1], 1.0, 1.0);
+            $calc = $this->bundleCalculator([['product' => $a, 'qty' => 1.0], ['product' => $b, 'qty' => 1.0]]);
+            $this->assertNull($calc->calculateForProduct($this->product('bundle', []), 1, true), (string) $name);
+        }
     }
 
     public function testBundleIsNullWithoutFlagAndNeverTouchesTypeInstance(): void

@@ -35,7 +35,6 @@ use Magento\Framework\Pricing\Price\PriceInterface;
 use Magento\Framework\Pricing\PriceInfo\Base as PriceInfo;
 use Mageplaza\UnitPrice\Model\ChildResolver;
 use Mageplaza\UnitPrice\Model\Unit;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -158,19 +157,17 @@ class ChildResolverTest extends TestCase
         ];
     }
 
-    /**
-     * @param array $selections
-     * @param array|null $expected
-     */
-    #[DataProvider('bundleProvider')]
-    public function testGetBundleNetContent($selections, $expected): void
+    public function testGetBundleNetContent(): void
     {
-        $result = $this->resolver->getBundleNetContent($selections);
-        if ($expected === null) {
-            $this->assertNull($result);
-        } else {
-            $this->assertSame($expected['unit'], $result['unit']);
-            $this->assertEqualsWithDelta($expected['qty'], $result['qty'], 1e-9);
+        foreach (self::bundleProvider() as $name => [$selections, $expected]) {
+            $this->setUp();
+            $result = $this->resolver->getBundleNetContent($selections);
+            if ($expected === null) {
+                $this->assertNull($result, (string) $name);
+            } else {
+                $this->assertSame($expected['unit'], $result['unit'], (string) $name);
+                $this->assertEqualsWithDelta($expected['qty'], $result['qty'], 1e-9, (string) $name);
+            }
         }
     }
 

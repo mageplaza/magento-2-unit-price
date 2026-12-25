@@ -53,6 +53,7 @@ class CartItemUnitPrice implements ResolverInterface
         ?array $value = null,
         ?array $args = null
     ) {
+        /** @var \Magento\GraphQl\Model\Query\ContextInterface $context */
         try {
             if (!isset($value['model'])) {
                 return null;

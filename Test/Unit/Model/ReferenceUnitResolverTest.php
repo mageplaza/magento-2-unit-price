@@ -24,7 +24,6 @@ namespace Mageplaza\UnitPrice\Test\Unit\Model;
 use Mageplaza\UnitPrice\Helper\Data;
 use Mageplaza\UnitPrice\Model\ReferenceUnitResolver;
 use Mageplaza\UnitPrice\Model\Unit;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ReferenceUnitResolverTest extends TestCase
@@ -53,20 +52,15 @@ class ReferenceUnitResolverTest extends TestCase
         ];
     }
 
-    /**
-     * @param string $group
-     * @param string $raw
-     * @param float $qty
-     * @param string $code
-     */
-    #[DataProvider('provider')]
-    public function testResolve($group, $raw, $qty, $code): void
+    public function testResolve(): void
     {
-        $helper = $this->createMock(Data::class);
-        $helper->method('getReferenceOverride')->willReturn($raw);
-        $resolver = new ReferenceUnitResolver($helper, new Unit());
+        foreach (self::provider() as $name => [$group, $raw, $qty, $code]) {
+            $helper = $this->createMock(Data::class);
+            $helper->method('getReferenceOverride')->willReturn($raw);
+            $resolver = new ReferenceUnitResolver($helper, new Unit());
 
-        $this->assertSame(['qty' => $qty, 'code' => $code], $resolver->resolve($group, 1));
+            $this->assertSame(['qty' => $qty, 'code' => $code], $resolver->resolve($group, 1), (string) $name);
+        }
     }
 
     public function testGroupsAndStoresAreIndependentAndMemoized(): void

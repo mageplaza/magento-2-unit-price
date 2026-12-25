@@ -28,7 +28,6 @@ use Magento\Sales\Model\Order\Item as OrderItem;
 use Mageplaza\UnitPrice\Model\Calculator;
 use Mageplaza\UnitPrice\Model\Data\UnitPriceResult;
 use Mageplaza\UnitPrice\Model\OrderSnapshot;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -129,19 +128,18 @@ class OrderSnapshotTest extends TestCase
         $this->assertSame('8.00', $data['mp_unit_price']['v']);
     }
 
-    /**
-     * @param string $raw
-     */
-    #[DataProvider('nonObjectProvider')]
-    public function testCaptureSkipsNonJsonObject($raw)
+    public function testCaptureSkipsNonJsonObject()
     {
-        $item = $this->orderItem(5, $raw);
-        [$quote, $order] = $this->quoteAndOrder([$this->quoteItem(5)], [$item]);
-        $this->calculator->method('calculateForQuoteItem')->willReturn($this->makeResult());
+        foreach (self::nonObjectProvider() as $name => [$raw]) {
+            $this->setUp();
+            $item = $this->orderItem(5, $raw);
+            [$quote, $order] = $this->quoteAndOrder([$this->quoteItem(5)], [$item]);
+            $this->calculator->method('calculateForQuoteItem')->willReturn($this->makeResult());
 
-        $this->snapshot->capture($quote, $order);
+            $this->snapshot->capture($quote, $order);
 
-        $this->assertSame($raw, $item->getAdditionalData());
+            $this->assertSame($raw, $item->getAdditionalData(), (string) $name);
+        }
     }
 
     /**
@@ -231,13 +229,12 @@ class OrderSnapshotTest extends TestCase
         $this->assertSame('kg', $result->getRefUnit());
     }
 
-    /**
-     * @param string|null $raw
-     */
-    #[DataProvider('unreadableProvider')]
-    public function testReadReturnsNullWhenMissingOrBroken($raw)
+    public function testReadReturnsNullWhenMissingOrBroken()
     {
-        $this->assertNull($this->snapshot->read($this->orderItem(5, $raw)));
+        foreach (self::unreadableProvider() as $name => [$raw]) {
+            $this->setUp();
+            $this->assertNull($this->snapshot->read($this->orderItem(5, $raw)), (string) $name);
+        }
     }
 
     /**

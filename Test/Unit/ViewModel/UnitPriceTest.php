@@ -35,7 +35,6 @@ use Mageplaza\UnitPrice\Model\Data\UnitPriceResult;
 use Mageplaza\UnitPrice\Model\Formatter;
 use Mageplaza\UnitPrice\Model\OrderSnapshot;
 use Mageplaza\UnitPrice\ViewModel\UnitPrice;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -221,15 +220,14 @@ class UnitPriceTest extends TestCase
         $this->assertSame('<div>x</div>', $this->viewModel->getProductHtml($product));
     }
 
-    /**
-     * @param string $type
-     */
-    #[DataProvider('skippedTypes')]
-    public function testProductHtmlSkipsConfigurableAndBundle($type)
+    public function testProductHtmlSkipsConfigurableAndBundle()
     {
-        $this->calculator->expects($this->never())->method('calculateForProduct');
+        foreach (self::skippedTypes() as $name => [$type]) {
+            $this->setUp();
+            $this->calculator->expects($this->never())->method('calculateForProduct');
 
-        $this->assertSame('', $this->viewModel->getProductHtml($this->product($type, 5)));
+            $this->assertSame('', $this->viewModel->getProductHtml($this->product($type, 5)), (string) $name);
+        }
     }
 
     /**

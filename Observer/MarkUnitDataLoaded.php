@@ -43,6 +43,7 @@ class MarkUnitDataLoaded implements ObserverInterface
     public function execute(Observer $observer)
     {
         try {
+            /** @var \Magento\Catalog\Model\ResourceModel\Product\Collection|null $collection */
             $collection = $observer->getEvent()->getData('collection');
             if (!$collection || !method_exists($collection, 'isAttributeAdded')) {
                 return;

@@ -80,7 +80,7 @@ class CartTotalRepositoryTest extends TestCase
     }
 
     /**
-     * @return TotalsItemExtensionInterface
+     * @return object
      */
     private function extension()
     {

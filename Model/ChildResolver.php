@@ -72,6 +72,7 @@ class ChildResolver
         }
         $best = null;
         $bestPrice = null;
+        /** @var Product $child */
         foreach ($this->lowestPriceProvider->getProducts($product) as $child) {
             $price = (float) $child->getPriceInfo()->getPrice('final_price')->getAmount()->getValue();
             if ($best === null || $price < $bestPrice) {

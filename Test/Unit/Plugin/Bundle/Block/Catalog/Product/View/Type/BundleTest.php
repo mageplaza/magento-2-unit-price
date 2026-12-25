@@ -32,7 +32,6 @@ use Mageplaza\UnitPrice\Helper\Data;
 use Mageplaza\UnitPrice\Model\ReferenceUnitResolver;
 use Mageplaza\UnitPrice\Model\Unit;
 use Mageplaza\UnitPrice\Plugin\Bundle\Block\Catalog\Product\View\Type\Bundle;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -209,19 +208,21 @@ class BundleTest extends TestCase
         $this->assertEqualsWithDelta(0.5, $data['selections']['6'], 1e-9);
     }
 
-    #[DataProvider('taxModeProvider')]
-    public function testTaxMode(int $type, string $expected): void
+    public function testTaxMode(): void
     {
-        $tax = $this->createMock(TaxConfig::class);
-        $tax->method('getPriceDisplayType')->willReturn($type);
-        $plugin = $this->build($this->resolver, $tax);
-        $this->subject->method('getOptions')->willReturn([
-            $this->option(1, true, [$this->selection(5, ['mp_unit_qty' => 1, 'mp_unit_type' => 2], true)]),
-        ]);
+        foreach (self::taxModeProvider() as $name => [$type, $expected]) {
+            $this->setUp();
+            $tax = $this->createMock(TaxConfig::class);
+            $tax->method('getPriceDisplayType')->willReturn($type);
+            $plugin = $this->build($this->resolver, $tax);
+            $this->subject->method('getOptions')->willReturn([
+                $this->option(1, true, [$this->selection(5, ['mp_unit_qty' => 1, 'mp_unit_type' => 2], true)]),
+            ]);
 
-        $data = json_decode($plugin->afterGetJsonConfig($this->subject, '{}'), true)['mpUnitPrice'];
+            $data = json_decode($plugin->afterGetJsonConfig($this->subject, '{}'), true)['mpUnitPrice'];
 
-        $this->assertSame($expected, $data['taxMode']);
+            $this->assertSame($expected, $data['taxMode'], (string) $name);
+        }
     }
 
     public static function taxModeProvider(): array

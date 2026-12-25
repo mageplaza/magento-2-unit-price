@@ -22,7 +22,6 @@
 namespace Mageplaza\UnitPrice\Test\Unit\Model;
 
 use Mageplaza\UnitPrice\Model\Unit;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class UnitTest extends TestCase
@@ -55,20 +54,16 @@ class UnitTest extends TestCase
         ];
     }
 
-    /**
-     * @param float $qty
-     * @param string $from
-     * @param string $to
-     * @param float|null $expected
-     */
-    #[DataProvider('convertProvider')]
-    public function testConvert($qty, $from, $to, $expected): void
+    public function testConvert(): void
     {
-        $result = $this->unit->convert($qty, $from, $to);
-        if ($expected === null) {
-            $this->assertNull($result);
-        } else {
-            $this->assertEqualsWithDelta($expected, $result, 1e-9);
+        foreach (self::convertProvider() as $name => [$qty, $from, $to, $expected]) {
+            $this->setUp();
+            $result = $this->unit->convert($qty, $from, $to);
+            if ($expected === null) {
+                $this->assertNull($result, (string) $name);
+            } else {
+                $this->assertEqualsWithDelta($expected, $result, 1e-9, (string) $name);
+            }
         }
     }
 

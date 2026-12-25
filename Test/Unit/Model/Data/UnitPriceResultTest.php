@@ -22,7 +22,6 @@
 namespace Mageplaza\UnitPrice\Test\Unit\Model\Data;
 
 use Mageplaza\UnitPrice\Model\Data\UnitPriceResult;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class UnitPriceResultTest extends TestCase
@@ -63,13 +62,11 @@ class UnitPriceResultTest extends TestCase
         ];
     }
 
-    /**
-     * @param array $override
-     */
-    #[DataProvider('invalidProvider')]
-    public function testInvalidSnapshotIsNull(array $override): void
+    public function testInvalidSnapshotIsNull(): void
     {
-        $this->assertNull(UnitPriceResult::fromSnapshot($override + self::$valid));
+        foreach (self::invalidProvider() as $name => [$override]) {
+            $this->assertNull(UnitPriceResult::fromSnapshot($override + self::$valid), (string) $name);
+        }
     }
 
     public function testNotAnArrayIsNull(): void

@@ -22,7 +22,6 @@
 namespace Mageplaza\UnitPrice\Test\Unit\Model\Config\Source;
 
 use Mageplaza\UnitPrice\Model\Config\Source\ReferenceUnit;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ReferenceUnitTest extends TestCase
@@ -42,17 +41,14 @@ class ReferenceUnitTest extends TestCase
         ];
     }
 
-    /**
-     * @param string $group
-     * @param array $expected
-     */
-    #[DataProvider('groupProvider')]
-    public function testToOptionArray($group, array $expected)
+    public function testToOptionArray()
     {
-        $actual = [];
-        foreach ((new ReferenceUnit($group))->toOptionArray() as $option) {
-            $actual[$option['value']] = (string) $option['label'];
+        foreach (self::groupProvider() as $name => [$group, $expected]) {
+            $actual = [];
+            foreach ((new ReferenceUnit($group))->toOptionArray() as $option) {
+                $actual[$option['value']] = (string) $option['label'];
+            }
+            $this->assertSame($expected, $actual, (string) $name);
         }
-        $this->assertSame($expected, $actual);
     }
 }

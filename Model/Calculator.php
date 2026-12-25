@@ -336,7 +336,9 @@ class Calculator
      */
     protected function getBundleSelectionAmounts($bundle, $selectionProduct, $selectionQty, $storeId)
     {
-        $price = (float) $bundle->getPriceModel()->getSelectionFinalTotalPrice(
+        /** @var \Magento\Bundle\Model\Product\Price $priceModel */
+        $priceModel = $bundle->getPriceModel();
+        $price = (float) $priceModel->getSelectionFinalTotalPrice(
             $bundle,
             $selectionProduct,
             1.0,
@@ -359,6 +361,7 @@ class Calculator
      */
     protected function getBundleDefaultSelections($product)
     {
+        /** @var \Magento\Bundle\Model\Product\Type $typeInstance */
         $typeInstance = $product->getTypeInstance();
         $optionIds = $typeInstance->getOptionsIds($product);
         if (!$optionIds) {

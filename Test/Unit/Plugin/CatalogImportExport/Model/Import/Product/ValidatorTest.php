@@ -22,7 +22,6 @@
 namespace Mageplaza\UnitPrice\Test\Unit\Plugin\CatalogImportExport\Model\Import\Product;
 
 use Magento\CatalogImportExport\Model\Import\Product;
-use Magento\CatalogImportExport\Model\Import\Product\UniqueAttributeValidator;
 use Magento\CatalogImportExport\Model\Import\Product\Validator as ImportValidator;
 use Magento\Eav\Model\Config as EavConfig;
 use Magento\Eav\Model\Entity\Attribute\AbstractAttribute;
@@ -31,10 +30,7 @@ use Magento\Framework\DB\Adapter\AdapterInterface;
 use Magento\Framework\DB\Select;
 use Magento\Framework\EntityManager\EntityMetadataInterface;
 use Magento\Framework\EntityManager\MetadataPool;
-use Magento\Framework\Stdlib\DateTime\TimezoneInterface;
-use Magento\Framework\Stdlib\StringUtils;
 use Mageplaza\UnitPrice\Plugin\CatalogImportExport\Model\Import\Product\Validator;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -48,12 +44,7 @@ class ValidatorTest extends TestCase
      */
     private function createSubject()
     {
-        return new ImportValidator(
-            $this->createMock(StringUtils::class),
-            [],
-            $this->createMock(TimezoneInterface::class),
-            $this->createMock(UniqueAttributeValidator::class)
-        );
+        return (new \ReflectionClass(ImportValidator::class))->newInstanceWithoutConstructor();
     }
 
     /**
@@ -137,20 +128,16 @@ class ValidatorTest extends TestCase
     }
 
     /**
-     * @param string $qty
-     * @param string $type
-     * @param bool $expected
-     * @param string|null $message
-     *
      * @return void
      */
-    #[DataProvider('qtyProvider')]
-    public function testQtyColumn($qty, $type, $expected, $message)
+    public function testQtyColumn()
     {
-        [$result, $messages] = $this->validate(['mp_unit_qty' => $qty, 'mp_unit_type' => $type], 'mp_unit_qty');
+        foreach (self::qtyProvider() as $name => [$qty, $type, $expected, $message]) {
+            [$result, $messages] = $this->validate(['mp_unit_qty' => $qty, 'mp_unit_type' => $type], 'mp_unit_qty');
 
-        $this->assertSame($expected, $result);
-        $this->assertSame($message === null ? [] : [$message], array_map('strval', $messages));
+            $this->assertSame($expected, $result, (string) $name);
+            $this->assertSame($message === null ? [] : [$message], array_map('strval', $messages), (string) $name);
+        }
     }
 
     /**
@@ -318,28 +305,25 @@ class ValidatorTest extends TestCase
     }
 
     /**
-     * @param array $row
-     * @param string $flags
-     * @param bool $expected
-     *
      * @return void
      */
-    #[DataProvider('existingProvider')]
-    public function testExistingSku(array $row, $flags, $expected)
+    public function testExistingSku()
     {
-        $stored  = ['up-a' => $flags];
-        $subject = $this->createSubject();
-        $plugin  = $this->createPlugin($stored);
-        $result  = true;
-        foreach (['mp_unit_qty', 'mp_unit_type'] as $attrCode) {
-            if (array_key_exists($attrCode, $row)) {
-                $result = $plugin->afterIsAttributeValid($subject, true, $attrCode, [], $row) && $result;
+        foreach (self::existingProvider() as $name => [$row, $flags, $expected]) {
+            $stored  = ['up-a' => $flags];
+            $subject = $this->createSubject();
+            $plugin  = $this->createPlugin($stored);
+            $result  = true;
+            foreach (['mp_unit_qty', 'mp_unit_type'] as $attrCode) {
+                if (array_key_exists($attrCode, $row)) {
+                    $result = $plugin->afterIsAttributeValid($subject, true, $attrCode, [], $row) && $result;
+                }
             }
-        }
 
-        $this->assertSame($expected, $result);
-        if (!$expected) {
-            $this->assertSame([self::PAIR_MSG], array_map('strval', $subject->getMessages()));
+            $this->assertSame($expected, $result, (string) $name);
+            if (!$expected) {
+                $this->assertSame([self::PAIR_MSG], array_map('strval', $subject->getMessages()), (string) $name);
+            }
         }
     }
 

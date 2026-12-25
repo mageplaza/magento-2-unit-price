@@ -106,7 +106,10 @@ class UnitPrice implements ArgumentInterface
             $this->childResolver->preload([(int) $product->getId()], $storeId);
             $texts = [];
             $prices = [];
-            foreach ($product->getTypeInstance()->getUsedProducts($product) as $child) {
+            /** @var \Magento\ConfigurableProduct\Model\Product\Type\Configurable $typeInstance */
+            $typeInstance = $product->getTypeInstance();
+            /** @var \Magento\Catalog\Model\Product $child */
+            foreach ($typeInstance->getUsedProducts($product) as $child) {
                 $this->fillUnitData($child);
                 $id = (string) $child->getId();
                 $texts[$id] = $this->getText($this->calculator->calculateForProduct($child, $storeId), $storeId);

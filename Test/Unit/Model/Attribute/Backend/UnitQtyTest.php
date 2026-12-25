@@ -25,7 +25,6 @@ use Magento\Eav\Model\Entity\Attribute\AbstractAttribute;
 use Magento\Framework\DataObject;
 use Magento\Framework\Exception\LocalizedException;
 use Mageplaza\UnitPrice\Model\Attribute\Backend\UnitQty;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class UnitQtyTest extends TestCase
@@ -62,14 +61,11 @@ class UnitQtyTest extends TestCase
         ];
     }
 
-    /**
-     * @param mixed $qty
-     * @param mixed $type
-     */
-    #[DataProvider('validProvider')]
-    public function testValid($qty, $type)
+    public function testValid()
     {
-        $this->assertTrue($this->validate($qty, $type));
+        foreach (self::validProvider() as $name => [$qty, $type]) {
+            $this->assertTrue($this->validate($qty, $type), (string) $name);
+        }
     }
 
     /**
@@ -89,15 +85,17 @@ class UnitQtyTest extends TestCase
         ];
     }
 
-    /**
-     * @param mixed $qty
-     * @param mixed $type
-     */
-    #[DataProvider('invalidProvider')]
-    public function testInvalid($qty, $type)
+    public function testInvalid()
     {
-        $this->expectException(LocalizedException::class);
-        $this->validate($qty, $type);
+        foreach (self::invalidProvider() as $name => [$qty, $type]) {
+            try {
+                $this->validate($qty, $type);
+            } catch (LocalizedException $e) {
+                $this->addToAssertionCount(1);
+                continue;
+            }
+            $this->fail('Exception expected: ' . $name);
+        }
     }
 
     /**
@@ -116,15 +114,17 @@ class UnitQtyTest extends TestCase
         ];
     }
 
-    /**
-     * @param mixed $qty
-     * @param mixed $type
-     */
-    #[DataProvider('badNumberProvider')]
-    public function testBadNumberFormat($qty, $type)
+    public function testBadNumberFormat()
     {
-        $this->expectException(LocalizedException::class);
-        $this->validate($qty, $type);
+        foreach (self::badNumberProvider() as $name => [$qty, $type]) {
+            try {
+                $this->validate($qty, $type);
+            } catch (LocalizedException $e) {
+                $this->addToAssertionCount(1);
+                continue;
+            }
+            $this->fail('Exception expected: ' . $name);
+        }
     }
 
     public function testBadNumberMessage()
@@ -150,17 +150,16 @@ class UnitQtyTest extends TestCase
         ];
     }
 
-    /**
-     * @param mixed $type
-     */
-    #[DataProvider('badTypeProvider')]
-    public function testInvalidUnitOfMeasure($type)
+    public function testInvalidUnitOfMeasure()
     {
-        try {
-            $this->validate('500', $type);
-            $this->fail('exception expected');
-        } catch (LocalizedException $e) {
-            $this->assertSame('Unit of Measure is not valid.', (string) $e->getMessage());
+        foreach (self::badTypeProvider() as $name => [$type]) {
+            try {
+                $this->validate('500', $type);
+            } catch (LocalizedException $e) {
+                $this->assertSame('Unit of Measure is not valid.', (string) $e->getMessage(), (string) $name);
+                continue;
+            }
+            $this->fail('Exception expected: ' . $name);
         }
     }
 }
